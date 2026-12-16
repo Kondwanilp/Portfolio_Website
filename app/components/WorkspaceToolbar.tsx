@@ -28,19 +28,26 @@ export default function WorkspaceToolbar({ resume }: { resume: ReactNode }) {
         )}
       </div>
       <div className="v3-toolbar-actions">{resume}</div>
-      <nav className="v3-mobile-direct-nav" aria-label="Section navigation">
-        {publicCollections
-          .filter((item) => item.href !== "/")
-          .map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-            >
+      <details className="kw-mobile-menu" onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}>
+        <summary>Sections <span aria-hidden="true">⌄</span></summary>
+        <nav className="kw-mobile-menu-list" aria-label="Section navigation">
+          {publicCollections.filter(item => item.href !== "/").map(item => (
+            <Link key={item.href} href={item.href}
+              aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined}
+              onClick={event => {
+                const menu = event.currentTarget.closest("details");
+                if (menu) menu.open = false;
+              }}>
               {item.label}
             </Link>
           ))}
-      </nav>
+        </nav>
+      </details>
     </header>
   );
 }

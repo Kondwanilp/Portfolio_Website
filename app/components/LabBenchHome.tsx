@@ -15,22 +15,6 @@ const specimens = [
 
 type Phase = "idle" | "selected" | "sampling" | "dispensed" | "zooming";
 
-function QuietCells({ className = "" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 210 150" aria-hidden="true" fill="none">
-      <g stroke="#859b83" strokeWidth="1.25">
-        <ellipse cx="65" cy="81" rx="37" ry="28" transform="rotate(-14 65 81)" fill="#bed1b6" fillOpacity=".48" />
-        <ellipse cx="147" cy="39" rx="36" ry="27" transform="rotate(17 147 39)" fill="#b9c9ad" fillOpacity=".47" />
-        <ellipse cx="131" cy="113" rx="25" ry="19" transform="rotate(-20 131 113)" fill="#bcd0b8" fillOpacity=".48" />
-      </g>
-      <ellipse cx="65" cy="81" rx="12" ry="10" fill="#87a795" fillOpacity=".48" />
-      <ellipse cx="148" cy="39" rx="11" ry="9" fill="#91ac97" fillOpacity=".48" />
-      <ellipse cx="130" cy="114" rx="8" ry="6" fill="#87a795" fillOpacity=".48" />
-      <circle cx="193" cy="48" r="4" fill="#98b09b" /><circle cx="184" cy="76" r="3" fill="#98b09b" />
-    </svg>
-  );
-}
-
 function Microscope() {
   return (
     <svg className="kw-scope-svg" viewBox="0 0 340 440" fill="none" aria-hidden="true">
@@ -125,8 +109,8 @@ export default function LabBenchHome() {
     setDrop(specimens[index].liquid);
     setPhase("selected");
     const mobile = window.innerWidth <= 700;
-    const travelMs = mobile ? 1000 : 1780;
-    const leadMs = mobile ? 100 : 260;
+    const travelMs = mobile ? 700 : 1580;
+    const leadMs = mobile ? 70 : 180;
     const tipX = pipette.left + pipette.width * .96;
     const tipY = pipette.top + pipette.height * .5;
     const vialX = vial.left + vial.width / 2 - tipX;
@@ -156,13 +140,12 @@ export default function LabBenchHome() {
   return (
     <section className={`kw-home kw-home--${phase}`} aria-labelledby="kw-heading">
       <header className="kw-intro">
-        <p className="kw-eyebrow">Lusaka roots. Grambling days.</p>
         <h1 id="kw-heading">Kondwani’s<br /><em>World.</em></h1>
-        <p className="kw-instruction"><span aria-hidden="true" className="kw-instruction-marker">⌕</span> Pick a vial to analyze it.</p>
+        <p className={`kw-instruction ${selected !== null ? "kw-instruction--active" : ""}`} role="status" aria-live="polite">
+          {selected === null ? "Pick a vial to analyze it." : `Analyzing ${specimens[selected].label}…`}
+        </p>
       </header>
-      <QuietCells className="kw-soft-cells" />
       <div className="kw-workbench">
-        <div className="kw-bench-surface" aria-hidden="true" />
         <nav className="kw-rack" aria-label="Choose a specimen to explore">
           <div className="kw-rack-back" aria-hidden="true" />
           <div className="kw-rack-vials">
@@ -196,7 +179,6 @@ export default function LabBenchHome() {
           <span className="kw-slide-drop" style={{ "--drop": drop } as CSSProperties} />
         </div>
       </div>
-      <p className="sr-only" role="status">{selected === null ? "Choose a vial to explore a section" : `Analyzing ${specimens[selected].label}`}</p>
     </section>
   );
 }

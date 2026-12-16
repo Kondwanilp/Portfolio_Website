@@ -86,13 +86,12 @@ export function LabJourneyProvider({ children }: { children: ReactNode }) {
 /** A normal internal link with a brief optical return to the bench. */
 export function LabReturnLink({ onClick, ...props }: ComponentProps<typeof Link>) {
   const { navigate } = useLabJourney();
-  const pathname = usePathname();
   return (
     <Link
       {...props}
       onClick={event => {
         onClick?.(event);
-        if (event.defaultPrevented || pathname === "/" || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.currentTarget.target === "_blank") return;
+        if (event.defaultPrevented || window.location.pathname === "/" || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.currentTarget.target === "_blank") return;
         event.preventDefault();
         navigate("/", "return");
       }}

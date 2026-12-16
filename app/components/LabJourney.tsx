@@ -76,11 +76,7 @@ export function LabJourneyProvider({ children }: { children: ReactNode }) {
           style={{ "--iris-x": `${trip.origin.x}px`, "--iris-y": `${trip.origin.y}px` } as CSSProperties}
           aria-hidden="true"
         >
-          <span className="lab-route-iris__field">
-            <span className="lab-route-iris__cell lab-route-iris__cell--one" />
-            <span className="lab-route-iris__cell lab-route-iris__cell--two" />
-            <span className="lab-route-iris__cell lab-route-iris__cell--three" />
-          </span>
+          <span className="lab-route-iris__field" />
         </div>
       )}
     </Context.Provider>

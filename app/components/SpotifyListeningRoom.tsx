@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
+import Feedback from "./Feedback";
 import { useEffect, useState } from "react";
+import Icon from "./Icon";
 import styles from "./SpotifyListeningRoom.module.css";
 
 type SpotifyTrack = {
@@ -18,9 +21,12 @@ type SpotifyResponse = {
   totalPlays?: number;
   tracks?: SpotifyTrack[];
   error?: string;
+  stale?: boolean;
 };
 
-export default function SpotifyListeningRoom() {
+export default function SpotifyListeningRoom({ compact = false }: { compact?: boolean }) {
+  const [reload, setReload] = useState(0);
+  const [stale, setStale] = useState(false);
   const [tracks, setTracks] = useState<SpotifyTrack[]>([]);
   const [totalPlays, setTotalPlays] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -30,10 +36,11 @@ export default function SpotifyListeningRoom() {
     const controller = new AbortController();
 
     async function loadTracks() {
+      setLoading(true);
       try {
         const response = await fetch("/api/spotify/recently-played", {
           cache: "no-store",
-          signal: controller.signal,
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
         });
 
         const data: SpotifyResponse = await response.json();
@@ -51,6 +58,7 @@ export default function SpotifyListeningRoom() {
           : [];
 
         if (!controller.signal.aborted) {
+          setStale(Boolean(data.stale));
           setTracks(validTracks.slice(0, 5));
           setTotalPlays(data.totalPlays ?? 0);
           setError(null);
@@ -75,11 +83,29 @@ export default function SpotifyListeningRoom() {
     loadTracks();
 
     return () => controller.abort();
-  }, []);
+  }, [reload]);
 
   // The API returns tracks ranked from most played to least played.
   // The first track is therefore the Song of the Week.
   const songOfTheWeek = tracks.length > 0 ? tracks[0] : null;
+
+  if (compact) return <section className={styles.compactRoom} aria-labelledby="rotation-title">
+    <header className={styles.compactHeader}><h2 id="rotation-title">On repeat</h2><span>This week</span></header>
+    {loading && <Feedback kind="loading">Loading Spotify…</Feedback>}
+    {!loading && error && <Feedback kind="error" title="Spotify is taking a break." action={<button type="button" onClick={() => setReload(value => value + 1)}>Try again</button>}>{error}</Feedback>}
+    {!loading && !error && tracks.length === 0 && <p>No listening history yet.</p>}
+    {!loading && !error && tracks.length > 0 && <>
+      {stale && <p className={styles.compactNote}>Last available listening history.</p>}
+      <ol className={styles.compactTracks}>{tracks.map((track, index) => <li key={track.id}>
+        <a href={track.spotifyUrl ?? undefined} target={track.spotifyUrl ? "_blank" : undefined} rel="noopener noreferrer" aria-label={track.spotifyUrl ? `Listen to ${track.name} by ${track.artists.join(", ")} on Spotify` : undefined}>
+          <span className={styles.compactArtwork}>{track.albumArtwork ? <Image src={track.albumArtwork} alt="" width={56} height={56} unoptimized /> : <Icon name="music" />}</span>
+          <span className={styles.compactTrackInfo}>{index === 0 && <small>Song of the week</small>}<strong>{track.name}</strong><span>{track.artists.join(", ")}</span></span>
+          {track.spotifyUrl && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4v16l13-8z" /></svg>}
+        </a>
+      </li>)}</ol>
+      <p className={styles.compactNote}>From my Spotify listening history.</p>
+    </>}
+  </section>;
 
   return (
     <section className={styles.listeningRoom}>
@@ -112,6 +138,7 @@ export default function SpotifyListeningRoom() {
         </div>
       </div>
 
+      {stale && <Feedback kind="empty">Showing the most recent listening history while Spotify reconnects.</Feedback>}
       {/* WEEKLY LISTENING SUMMARY */}
 
       <div className={styles.weekSummary}>
@@ -119,7 +146,7 @@ export default function SpotifyListeningRoom() {
           <span className={styles.summaryLabel}>THIS WEEK</span>
 
           <span className={styles.summaryValue}>
-            {loading ? "—" : totalPlays.toLocaleString()}
+            {loading || error ? "—" : totalPlays.toLocaleString()}
           </span>
 
           <span className={styles.summaryDescription}>
@@ -133,7 +160,7 @@ export default function SpotifyListeningRoom() {
           <span className={styles.summaryLabel}>ON ROTATION</span>
 
           <span className={styles.summaryValue}>
-            {loading ? "—" : String(tracks.length).padStart(2, "0")}
+            {loading || error ? "—" : String(tracks.length).padStart(2, "0")}
           </span>
 
           <span className={styles.summaryDescription}>
@@ -147,7 +174,7 @@ export default function SpotifyListeningRoom() {
           <span className={styles.summaryLabel}>MOST PLAYED</span>
 
           <span className={styles.summaryValue}>
-            {loading
+            {loading || error
               ? "—"
               : songOfTheWeek
                 ? songOfTheWeek.playCount.toLocaleString()
@@ -172,11 +199,7 @@ export default function SpotifyListeningRoom() {
       {/* ERROR STATE */}
 
       {!loading && error && (
-        <div className={styles.messageState}>
-          <h3>Your listening room is taking a break.</h3>
-
-          <p>{error}</p>
-        </div>
+        <Feedback kind="error" title="Your listening room is taking a break." action={<button type="button" onClick={() => setReload((value) => value + 1)}>Try again</button>}>{error}</Feedback>
       )}
 
       {/* EMPTY STATE */}
@@ -205,7 +228,7 @@ export default function SpotifyListeningRoom() {
                   YOUR WEEKLY CHART
                 </p>
 
-                <h3>Songs I'm Listening to</h3>
+                <h3>Songs I&apos;m Listening to</h3>
               </div>
 
               <span className={styles.trackCount}>
@@ -230,7 +253,7 @@ export default function SpotifyListeningRoom() {
                   </span>
 
                   {track.albumArtwork ? (
-                    <img
+                    <Image unoptimized
                       src={track.albumArtwork}
                       alt={`${track.album} artwork`}
                       className={styles.trackArtwork}
@@ -240,7 +263,7 @@ export default function SpotifyListeningRoom() {
                     />
                   ) : (
                     <span className={styles.artworkPlaceholder}>
-                      ♪
+                      <Icon name="music" />
                     </span>
                   )}
 
@@ -278,7 +301,7 @@ export default function SpotifyListeningRoom() {
               <div className={styles.sectionHeader}>
                 <div>
                   <p className={styles.sectionEyebrow}>
-                    THE WEEK'S FAVORITE
+                    THE WEEK&apos;S FAVORITE
                   </p>
 
                   <h3>Song of the Week</h3>
@@ -287,7 +310,7 @@ export default function SpotifyListeningRoom() {
 
               <div className={styles.featuredCard}>
                 {songOfTheWeek.albumArtwork ? (
-                  <img
+                  <Image unoptimized
                     src={songOfTheWeek.albumArtwork}
                     alt={`${songOfTheWeek.album} album artwork`}
                     className={styles.featuredArtwork}
@@ -296,7 +319,7 @@ export default function SpotifyListeningRoom() {
                   />
                 ) : (
                   <div className={styles.featuredArtworkPlaceholder}>
-                    ♪
+                    <Icon name="music" />
                   </div>
                 )}
 
@@ -353,7 +376,7 @@ export default function SpotifyListeningRoom() {
       <div className={styles.roomFooter}>
         <span>UPDATED FROM MY SPOTIFY LISTENING HISTORY</span>
 
-        <span>MADE OF MUSIC &amp; MEMORIES ♫</span>
+        <span>MADE OF MUSIC &amp; MEMORIES <Icon name="music" /></span>
       </div>
     </section>
   );

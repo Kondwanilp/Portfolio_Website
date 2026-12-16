@@ -2,13 +2,19 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode, type CSSProperties } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode, type CSSProperties } from "react";
 
 type Direction = "enter" | "return";
 type Point = { x: number; y: number };
 type Trip = { href: string; direction: Direction; origin: Point; phase: "cover" | "reveal" };
 type JourneyContext = { navigate: (href: string, direction?: Direction, origin?: Point) => void };
 const Context = createContext<JourneyContext | null>(null);
+
+function RouteWatcher({ onChange }: { onChange: (pathname: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => onChange(pathname), [pathname, onChange]);
+  return null;
+}
 
 export function useLabJourney() {
   const value = useContext(Context);
@@ -19,7 +25,6 @@ export function useLabJourney() {
 /** Kept above the route tree so the optical transition survives navigation. */
 export function LabJourneyProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [trip, setTrip] = useState<Trip | null>(null);
   const pending = useRef<Trip | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -29,7 +34,7 @@ export function LabJourneyProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback((href: string, direction: Direction = "enter", origin?: Point) => {
-    if (typeof window === "undefined" || href === pathname || pending.current) return;
+    if (typeof window === "undefined" || href === window.location.pathname || pending.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       router.push(href);
       return;
@@ -49,11 +54,11 @@ export function LabJourneyProvider({ children }: { children: ReactNode }) {
       pending.current = null;
       setTrip(null);
     }, 4000));
-  }, [clearTimers, pathname, router]);
+  }, [clearTimers, router]);
 
-  useEffect(() => {
+  const onPathChange = useCallback((pathname: string) => {
     if (!pending.current || pathname !== pending.current.href) return;
-    const frame = window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
       setTrip(current => current ? { ...current, phase: "reveal" } : null);
     });
     timers.current.push(setTimeout(() => {
@@ -62,14 +67,14 @@ export function LabJourneyProvider({ children }: { children: ReactNode }) {
       clearTimers();
       document.getElementById("main-content")?.focus({ preventScroll: true });
     }, 550));
-    return () => window.cancelAnimationFrame(frame);
-  }, [clearTimers, pathname]);
+  }, [clearTimers]);
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   return (
     <Context.Provider value={{ navigate }}>
       {children}
+      <Suspense fallback={null}><RouteWatcher onChange={onPathChange} /></Suspense>
       {trip && (
         <div
           className={`lab-route-iris lab-route-iris--${trip.direction} lab-route-iris--${trip.phase}`}

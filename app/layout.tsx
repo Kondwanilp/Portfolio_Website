@@ -18,8 +18,8 @@ const hand = localFont({ src: "./fonts/alex-brush-normal-400.woff2", weight: "40
 
 export const metadata: Metadata = {
   title: {
-    default: "Kondwani Phiri | Biology, Technology, & Everything Else",
-    template: "%s | Kondwani Phiri",
+    default: "Kondwani’s World | Kondwani Levy Phiri",
+    template: "%s | Kondwani Levy Phiri",
   },
   description:
     "The personal portfolio of Kondwani Phiri. Exploring biology, technology, research, and everything in between.",

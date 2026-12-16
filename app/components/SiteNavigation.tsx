@@ -51,7 +51,7 @@ export default function SiteNavigation() {
   );
   return (
     <>
-      <aside className="v3-sidebar" aria-label="Fieldwork workspace">
+      <aside className="v3-sidebar" aria-label="Kondwani Levy Phiri portfolio navigation">
         <LabReturnLink href="/" className="v3-workspace-brand">
           <span className="v3-brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32">

@@ -1,33 +1,27 @@
-# Fieldwork - Portfolio V3
+# Kondwani Levy Phiri — Editorial V3.3 (dark only)
 
-Kondwani Phiri's local scientific workspace, built on the existing Next.js/TypeScript portfolio and preserved integrations.
+An independent editorial portfolio candidate, **not yet published to the live domain**. This replaces V3.2's light/dark switch with the approved forest-charcoal and sage palette as the only on-screen appearance. Original photography, accessible controls, research evidence caveats, and the editorial serif remain.
 
-## Local development
+## Run and test
 
-Use this checkout: `kondwani-portfolio-v3` on `portfolio-v3`. The separate `kondwani-portfolio` checkout preserves V2.
+    npm run build
+    npm run check
+    npm run dev
 
-```powershell
-npm.cmd install
-npm.cmd run dev -- --webpack --hostname 127.0.0.1 --port 3000
-```
+Open `http://localhost:3000`. The build copies **only public pages and assets** to `dist/`, not authoring scripts or package files. Vercel's `outputDirectory` is `dist`.
 
-The current review handoff serves the built application at http://localhost:3000 using `npm.cmd run start -- --hostname 127.0.0.1 --port 3000`. Hot-reload development can use another free port while that preview runs. Local environment configuration is ignored by Git. Never paste credentials into issues or documentation. The real public resume is `public/cv.pdf`.
+## What changed
 
-## Verification
+- Dark-only screen colors; no OS override, query switch, localStorage setting or appearance menu. The résumé prints as white paper.
+- HTML navigation uses native document loads and `@view-transition { navigation: auto }` in supporting browsers. Browser history, back-scroll restoration, deep links and per-page SEO metadata no longer depend on custom HTML swapping. The résumé popover, sliding navigation pill, magnetic feedback and chess explorer are retained.
+- Two organized CSS assets, `editorial.css` and `interface.css`, replace five layered authoring stylesheets and remove legacy numbered and skeleton selectors. The editorial serif gets more generous letter spacing and body copy has a larger floor.
+- Only the homepage hero uses the typing cursor. All other accented headings render immediately.
+- Original photographs have intrinsic dimensions and responsive WebP sizes. Research posters retain legible master versions and are not inverted.
+- All ten public pages include canonical URLs, Open Graph/Twitter cards, and an original 1200×630 share image built from the owner's photograph. `sitemap.xml` and `robots.txt` are included.
+- Wording focuses on real actions and verifiable research details. A statement about unmeasured findings remains labeled as work in progress rather than turning it into a claim.
 
-```powershell
-npm.cmd run lint
-npm.cmd run typecheck
-node --liftoff-only --wasm-num-compilation-tasks=1 --test --test-concurrency=1 tests/*.test.ts
-npm.cmd run build
-```
+## Before publishing
 
-Production builds use Next's supported Webpack path because this workstation exhibited native Turbopack allocation failures. Memory-constrained checks can use `NODE_OPTIONS=--max-old-space-size=768 --max-semi-space-size=8`; development may need a larger heap while compiling all collections.
+The canonical URLs intentionally target the existing main domain, `https://kondwanilp.vercel.app`, **for the eventual release**. They should not be promoted as representing this candidate until the V3.3 site has actually been deployed. The résumé's 3.87 GPA was cross-checked against the user's supplied `Technical_Resume.pdf` and `Merck_Discovery_Oncology_Resume.pdf` dated in 2026; recheck after a new semester. Lab dates reflect the same source documents. No new measured experimental results are invented.
 
-## Design and recovery records
-
-- [Reference analysis](docs/V3_REFERENCE_ANALYSIS.md)
-- [Creative direction](docs/V3_CREATIVE_DIRECTION.md)
-- [Architecture, checkpoints and verification](docs/RENAISSANCE.md)
-
-V3 keeps real source-list routes, accessible research case files, local PDF/media viewers and existing Spotify/chess/Court Vision/Studio services. No production deployment or live migration is authorized by this local review stage.
+Do not execute V3.2's older `generate.py` / `refine.py` scripts: they were deleted, as they overwrite the accepted editorial revisions. No API keys, tracking, service worker or forced content-loading animations are needed.

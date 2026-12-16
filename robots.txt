@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kondwanilp.vercel.app/sitemap.xml

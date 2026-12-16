@@ -323,7 +323,7 @@
   }
   .kw-vial-link { padding-bottom: 34px; height: 200px; gap: 7px; }
   .kw-vial { width: 68px; height: 122px; flex: none; }
-  .kw-rack-label { width: 100%; max-width: 100px; min-height: 32px; font-size: 12px; }
+  .kw-rack-label { width: 100%; max-width: 100px; min-height: 32px; font-size: 13px; }
   .kw-pipette { left: 5%; bottom: 20px; width: 155px; }
   .kw-slide { right: 10%; bottom: 38px; width: 110px; }
   .kw-workbench::after { height: 85px; }
@@ -340,3 +340,73 @@
   .kw-vial-link:hover, .kw-vial-link:focus-visible, .kw-vial-link--selected { transform: none!important; }
   .lab-route-iris { display: none; }
 }
+
+/* One useful mobile menu replaces a crowded six-link horizontal strip. */
+.kw-mobile-menu { display: none; }
+@media (max-width: 999px) {
+  :root { --v3-toolbar-height: 66px; }
+  .v3-toolbar {
+    display: flex;
+    align-items: center;
+    height: var(--v3-toolbar-height);
+    padding-inline: 20px;
+    gap: 16px;
+  }
+  .v3-toolbar-location { flex: 1; min-width: 0; }
+  .kw-mobile-menu { display: block; flex: none; position: relative; }
+  .kw-mobile-menu > summary {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 11px;
+    border: 1px solid #d5cec1;
+    border-radius: 5px;
+    list-style: none;
+    background: #faf8f3;
+    color: #3e443d;
+    cursor: pointer;
+    font: 13px/1.2 var(--font-body);
+  }
+  .kw-mobile-menu > summary::-webkit-details-marker { display: none; }
+  .kw-mobile-menu[open] > summary { border-color: #719485; background: #f0f5ef; }
+  .kw-mobile-menu-list {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 85;
+    display: grid;
+    min-width: 208px;
+    padding: 7px;
+    border: 1px solid #d5cec1;
+    border-radius: 6px;
+    background: #faf8f3;
+    box-shadow: 0 10px 22px #3e39301b;
+    transform-origin: top right;
+    animation: kw-menu-enter .15s ease-out;
+  }
+  .kw-mobile-menu-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 13px;
+    border-radius: 3px;
+    font: 14px/1.35 var(--font-body);
+    color: #41423d;
+  }
+  .kw-mobile-menu-list a:hover, .kw-mobile-menu-list a:focus-visible { background: #f0f3ec; }
+  .kw-mobile-menu-list a[aria-current=page] { color: #315c4c; background: #eaf1ea; }
+}
+@media (max-width: 560px) {
+  .v3-toolbar { padding-inline: 12px; gap: 9px; }
+  .v3-toolbar-location { display: none; }
+  .v3-toolbar-actions { margin-left: auto; }
+  .v3-toolbar .cv-links > a:first-child { font-size: 12px; min-height: 40px; padding: 8px 9px; }
+  .kw-mobile-menu > summary { min-height: 40px; padding-inline: 8px; }
+}
+@keyframes kw-menu-enter {
+  from { opacity: 0; transform: scale(.98) translateY(-3px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .kw-mobile-menu-list { animation: none; } }

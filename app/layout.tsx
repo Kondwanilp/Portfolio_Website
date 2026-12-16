@@ -32,10 +32,12 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" className={`${editorial.variable} ${sans.variable} ${mono.variable} ${hand.variable}`}>
       <body className="fieldwork">
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <LabJourneyProvider>
-          {children}
-          <Suspense fallback={null}><PageMotion /></Suspense>
-        </LabJourneyProvider>
+        <Suspense fallback={children}>
+          <LabJourneyProvider>
+            {children}
+            <Suspense fallback={null}><PageMotion /></Suspense>
+          </LabJourneyProvider>
+        </Suspense>
       </body>
     </html>
   );

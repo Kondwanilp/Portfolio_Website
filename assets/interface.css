@@ -1,0 +1,989 @@
+/* Navigation, controls, touch access and forest-dark surfaces. */
+/* Shared interaction language — intentionally quiet.
+      Source: 3 magnetic button, 4 tap-pill glide, 5 skeleton handoff,
+      7 origin-aware menu. These effects communicate state, never decorate idle UI. */
+
+:root {
+  --header-height: 76px;
+}
+
+/* Rule 4: one moving selection, not four highlighted containers. */
+
+.desktop-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px;
+  margin-left: auto;
+  border: 1px solid #e2e6de;
+  border-radius: 10px;
+  background: #eff1eb;
+  isolation: isolate;
+}
+
+.desktop-nav a {
+  z-index: 1;
+  position: relative;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px clamp(10px, 1.15vw, 17px);
+  color: #58695c;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 7px;
+  transition: color .18s ease;
+}
+
+.desktop-nav a::after, .desktop-nav a:hover::after, .desktop-nav a[aria-current=page]::after {
+  content: none;
+  display: none;
+}
+
+.desktop-nav a[aria-current=page], .desktop-nav a:hover, .desktop-nav a:focus-visible {
+  color: #223d2f;
+}
+
+.nav-glide {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border: 1px solid #dce4da;
+  border-radius: 7px;
+  background: #fbfcf8;
+  box-shadow: 0 1px 3px #1d30210e;
+  transition: transform .27s cubic-bezier(.2,.75,.25,1), width .27s cubic-bezier(.2,.75,.25,1);
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.nav-glide--initial {
+  transition: none !important;
+}
+
+.desktop-nav:not(:has(.nav-glide)) a[aria-current=page] {
+  background: #fbfcf8;
+}
+
+/* Links are text first; no arrow-shaped ornament or arrow gutters. */
+
+.link-arrow, .text-link .arrow, .case-back::before {
+  display: none !important;
+  content: none !important;
+}
+
+.text-link.crafted-link {
+  display: inline-flex;
+  width: auto;
+  justify-content: center;
+  gap: 0;
+  padding: 13px 20px;
+  text-align: center;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(var(--press, 1));
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease,
+    transform .16s cubic-bezier(.2,.65,.22,1);
+}
+
+.text-link.crafted-link:hover,
+.text-link.crafted-link:focus-visible {
+  gap: 0;
+}
+
+.text-link.crafted-link.is-pressed,
+.text-link.crafted-link:active {
+  --press: .976;
+}
+
+.resume-button,
+.resume-action,
+.menu-button,
+.contact-actions a.crafted-link {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(var(--press, 1));
+  transition: transform .16s cubic-bezier(.2,.65,.22,1), background-color .2s ease,
+    border-color .2s ease, color .2s ease;
+}
+
+.resume-button.is-pressed,
+.resume-action.is-pressed,
+.menu-button.is-pressed,
+.contact-actions a.crafted-link.is-pressed {
+  --press: .977;
+}
+
+.crafted-link:not(.text-link).is-pressed {
+  transform: scale(.997);
+}
+
+.research-row {
+  grid-template-columns: minmax(180px, .78fr) minmax(0,1.2fr);
+}
+
+.research-row>div:nth-child(3) {
+  grid-column: 2;
+}
+
+.work-list-row {
+  grid-template-columns: 155px minmax(0,1.15fr) minmax(0,.85fr);
+}
+
+.case-back {
+  gap: 0;
+}
+
+.case-back:hover {
+  transform: none;
+}
+
+.case-next a {
+  gap: 0;
+}
+
+.note-mini .crafted-link > .link-arrow {
+  display: none;
+}
+
+/* Rule 7: the resume popover originates from the actual control position. */
+
+.resume-menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.resume-button {
+  display: inline-flex;
+  cursor: pointer;
+  color: #254533;
+  background: transparent;
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.resume-button[aria-expanded=true] {
+  background: #e7eee6;
+  color: #203b2c;
+  border-color: #7d9c88;
+}
+
+.resume-popover {
+  --popover-origin-x: 85%;
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 237px;
+  padding: 6px;
+  border: 1px solid #d8e0d6;
+  border-radius: 9px;
+  background: #fbfcf8;
+  box-shadow: 0 12px 32px #162a1c22, 0 2px 5px #162a1c07;
+  transform-origin: var(--popover-origin-x) top;
+  transform: translateY(-6px) scale(.97);
+  opacity: 0;
+  transition: transform .19s cubic-bezier(.2,.7,.2,1), opacity .16s ease;
+}
+
+.resume-popover[hidden] {
+  display: none !important;
+}
+
+.resume-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.resume-popover [role=menuitem] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #304736;
+  text-align: left;
+  font: 13px/1.45 var(--font-grotesk);
+  cursor: pointer;
+  transition: background .14s ease;
+}
+
+.resume-popover [role=menuitem]:hover,
+.resume-popover [role=menuitem]:focus-visible {
+  background: #eaf0e8;
+  outline: none;
+}
+
+.resume-popover [role=menuitem]:focus-visible {
+  box-shadow: inset 0 0 0 1px #719a80;
+}
+
+::view-transition-old(root) {
+  animation: old-page-out .15s ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: new-page-in .28s ease-out both;
+}
+
+@keyframes old-page-out {
+  to {
+    opacity: .6;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes new-page-in {
+  from {
+    opacity: .72;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Typing remains in-place. A little slower, with a calmer blinking caret. */
+
+.type-output > .type-caret {
+  animation-duration: .83s;
+}
+
+.type-accent.is-complete .type-caret {
+  animation-duration: .5s;
+}
+
+@media (max-width: 1120px) {
+  .work-list-row {
+    grid-template-columns: 120px minmax(0, 1.15fr) minmax(0, .85fr);
+  }
+}
+
+@media (max-width: 850px) {
+  :root {
+    --header-height: 74px;
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .mobile-nav a[aria-current=page] {
+    color: var(--moss-dark);
+    background: #eaf0e8;
+    padding-left: 13px;
+    border-radius: 4px;
+  }
+  .work-list-row {
+    grid-template-columns: 100px minmax(0,1fr);
+  }
+  .work-list-row p {
+    grid-column: 2;
+  }
+  .resume-menu-wrap {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 660px) {
+  :root {
+    --header-height: 66px;
+  }
+  .research-row {
+    grid-template-columns: 1fr;
+  }
+  .research-row figure, .research-row>div:nth-child(3) {
+    grid-column: 1;
+  }
+  .work-list-row {
+    grid-template-columns: 1fr;
+  }
+  .work-list-row .kicker, .work-list-row h2, .work-list-row p {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .text-link.crafted-link {
+    min-height: 45px;
+    padding: 12px 16px;
+  }
+  .header-end {
+    gap: 8px;
+  }
+  .resume-button {
+    display: inline-flex;
+    min-height: 39px;
+    padding: 8px 11px;
+  }
+  .resume-popover {
+    right: -43px;
+  }
+}
+
+@media (max-width: 380px) {
+  .wordmark {
+    font-size: 16px;
+  }
+  .header-inner {
+    gap: 8px;
+  }
+  .resume-button {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+  .resume-popover {
+    right: -40px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .text-link.crafted-link,
+  .resume-button,.resume-action,.menu-button,.contact-actions a.crafted-link {
+    --mag-x: 0px !important;
+    --mag-y: 0px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Mobile fit and touch ergonomics — editorial V3.1.
+      iOS craft without pretending this is a native app.
+      Maintains original serif, palette, desktop navigation, and origin-aware resume menu. */
+
+:root {
+  --safe-left: max(var(--gutter), calc(env(safe-area-inset-left, 0px) + 12px));
+  --safe-right: max(var(--gutter), calc(env(safe-area-inset-right, 0px) + 12px));
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 16px);
+}
+
+/* One content grid, including asymmetric landscape safe areas. */
+
+.shell, .header-inner {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  padding-inline: var(--safe-left) var(--safe-right);
+  margin-inline: auto;
+}
+
+.site-header {
+  height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;
+  /* Retain the warm-ivory translucent surface, never iOS system blue/glass cards. */
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.header-inner {
+  height: var(--header-height);
+}
+
+.site-footer {
+  padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+
+.skip {
+  left: max(12px, calc(env(safe-area-inset-left, 0px) + 12px));
+}
+
+/* Touch targets and focus states: 44 CSS pixels is a pragmatic floor at 1x. */
+
+a, button, [role="button"] {
+  touch-action: manipulation;
+}
+
+button {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.desktop-nav a {
+  min-height: 44px;
+}
+
+.resume-button, .resume-action, .resume-popover [role=menuitem],
+.opening-tabs button, .menu-button, .text-link.crafted-link,
+.case-back, .case-next a, .contact-actions a.crafted-link {
+  min-height: 44px;
+}
+
+.wordmark {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* Keep the visual hierarchy while removing sub-11px labels in the interface. */
+
+.micro, .research-meta, .footer-links .micro, .kicker {
+  font-size: max(11px, 0.6875rem);
+}
+
+/* A touch press should work without hover, while magnetic pointer motion stays optional. */
+
+@media (hover: none), (pointer: coarse) {
+  .text-link.crafted-link:active, .resume-button:active,
+  .resume-action:active, .contact-actions a.crafted-link:active {
+    opacity: .9;
+  }
+}
+
+/* Use the dynamic viewport for the contact layout and expandable mobile navigation. */
+
+.contact-hero {
+  min-height: max(420px, calc(100dvh - var(--header-height) - 210px));
+}
+
+@media (max-width: 850px) {
+  .mobile-nav {
+    top: 100%;
+    padding-inline: var(--safe-left) var(--safe-right);
+    max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .menu-button {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-content: center;
+    padding: 7px;
+  }
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+  }
+  .resume-popover [role=menuitem] {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 660px) {
+  :root {
+    --gutter: 20px;
+  }
+  .contact-hero {
+    min-height: 60dvh;
+  }
+  .footer-links {
+    gap: 8px;
+  }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+  }
+  .footer-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* Comfortable reading without converting the editorial type system to an app UI. */
+  .hero-summary, .research-row p, .notes-entry p,
+  .section-head p, .note-mini p {
+    font-size: max(15px, .9375rem);
+  }
+  .resume-entry p, .resume-top p {
+    font-size: max(14px, .875rem);
+  }
+  .research-meta {
+    font-size: 11px;
+  }
+  .resume-popover {
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .site-header {
+    transition: none;
+  }
+}
+
+@media print {
+  .shell {
+    width: 100%;
+    max-width: none;
+    padding: 0 10mm;
+  }
+  .contact-hero {
+    min-height: 0;
+  }
+}
+
+/* Kondwani Levy Phiri / Editorial V3.2
+      Forest-dark is the sole editorial paper stock.
+      Surfaces retain green warmth; color and text remain legible without scripting.
+      The presentation applies across all public pages. */
+
+html.theme-dark {
+  color-scheme: dark;
+  --ink: #edf0e8;
+  --ink2: #d1ddd1;
+  --muted: #b3c3b5;
+  --cream: #151c18;
+  --paper: #202b24;
+  --line: #35443a;
+  --moss: #abcbb0;
+  --moss-dark: #a8c7b1;
+  --soft: #26362c;
+  --clay: #d2ad89;
+  --dark-wash: #1a241e;
+  --dark-raised: #222e26;
+  --dark-ink-muted: #aebfb2;
+}
+
+.theme-dark body {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.theme-dark ::selection {
+  background: #739984;
+  color: #101b15;
+}
+
+.theme-dark :focus-visible {
+  outline-color: #b9d5bb;
+}
+
+.theme-dark .skip {
+  background: #293b30;
+  color: #f5f6ed;
+  border-color: #617b67;
+}
+
+/* Navigation and surfaces. The header keeps exactly the same dimensions. */
+
+.theme-dark .site-header {
+  background: rgba(21,28,24,.94);
+  border-color: var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.theme-dark .wordmark,.theme-dark .menu-button {
+  color: var(--ink);
+}
+
+.theme-dark .desktop-nav {
+  background: #222e26;
+  border-color: #394b3e;
+}
+
+.theme-dark .desktop-nav a {
+  color: #c0cfc1;
+}
+
+.theme-dark .desktop-nav a:hover,
+.theme-dark .desktop-nav a:focus-visible,
+.theme-dark .desktop-nav a[aria-current=page] {
+  color: #f0f3eb;
+}
+
+.theme-dark .nav-glide {
+  background: #3c5142;
+  border-color: #55705c;
+  box-shadow: none;
+}
+
+.theme-dark .desktop-nav:not(:has(.nav-glide)) a[aria-current=page] {
+  background: #3c5142;
+}
+
+.theme-dark .resume-button {
+  border-color: #64846e;
+  color: #d9e9d9;
+  background: transparent;
+}
+
+.theme-dark .resume-button:hover,
+.theme-dark .resume-button:focus-visible,
+.theme-dark .resume-button[aria-expanded=true] {
+  background: #314538;
+  color: #f4f5ee;
+  border-color: #83a98d;
+}
+
+.theme-dark .resume-popover {
+  background: #25332a;
+  border-color: #526858;
+  box-shadow: 0 16px 34px #070e096b,0 2px 8px #070e0938;
+}
+
+.theme-dark .resume-popover [role=menuitem] {
+  color: #edf2e8;
+}
+
+.theme-dark .resume-popover [role=menuitem]:hover,
+.theme-dark .resume-popover [role=menuitem]:focus-visible {
+  background: #374b3c;
+}
+
+.theme-dark .resume-popover [role=menuitem]:focus-visible {
+  box-shadow: inset 0 0 0 1px #9bc5a1;
+}
+
+.theme-dark .mobile-nav {
+  background: #1e2921;
+  box-shadow: 0 18px 30px #060e094e;
+  border-color: #405345;
+}
+
+.theme-dark .mobile-nav a {
+  color: #e2ebdf;
+  border-color: var(--line);
+}
+
+.theme-dark .mobile-nav a[aria-current=page] {
+  color: #eff5e9;
+  background: #374a3c;
+}
+
+/* Typographic accents, never neon on forest. */
+
+.theme-dark .hero-title em,.theme-dark .accent,.theme-dark .page-intro .intro-deck em,
+.theme-dark .case-hero h1 em,.theme-dark .offhours-feature h2 em,
+.theme-dark .contact-hero h1 em,.theme-dark .opening-moves {
+  color: var(--moss);
+}
+
+.theme-dark .hero-summary,.theme-dark .research-row p,.theme-dark .offhours-feature p,
+.theme-dark .page-intro .intro-desc,.theme-dark .feature-essay .prose,
+.theme-dark .method-list li,.theme-dark .case-body p,.theme-dark .about-content p,
+.theme-dark .offhours-opening p,.theme-dark .chess-explorer p,
+.theme-dark .notes-entry p,.theme-dark .resume-entry p,.theme-dark .contact-hero>p {
+  color: #c3cec3;
+}
+
+.theme-dark .text-link.crafted-link,
+.theme-dark .contact-actions a.crafted-link {
+  color: #d9eadc;
+  background: transparent;
+  border-color: #658a72;
+}
+
+.theme-dark .text-link.crafted-link:hover,.theme-dark .text-link.crafted-link:focus-visible,
+.theme-dark .contact-actions a.crafted-link:hover,
+.theme-dark .contact-actions a.crafted-link:focus-visible {
+  color: #14211a;
+  border-color: #bcd6bd;
+  background: #bcd6bd;
+}
+
+.theme-dark .text-link.crafted-link.is-routing {
+  color: #17261b;
+  background: #bcd6bd;
+  border-color: #bcd6bd;
+}
+
+.theme-dark .case-back {
+  color: #c3ddc5;
+}
+
+.theme-dark .case-back:hover,.theme-dark .work-list-row:hover h2,
+.theme-dark .research-row:hover,.theme-dark .note-mini a:hover h3 {
+  color: #cce4cb;
+}
+
+/* Dividing surfaces and editorial panels. */
+
+.theme-dark .home-work {
+  background: var(--cream);
+}
+
+.theme-dark .research-list,.theme-dark .research-row,
+.theme-dark .notes-entry,.theme-dark .notes-entry:last-child,
+.theme-dark .work-list-row,.theme-dark .timeline-row,
+.theme-dark .resume-section,.theme-dark .detail-item,
+.theme-dark .taste-col,.theme-dark .note-mini,
+.theme-dark .note-mini a,.theme-dark .section-label::after {
+  border-color: var(--line);
+}
+
+.theme-dark .research-row figure {
+  background: #28352b;
+}
+
+.theme-dark .notes-band,.theme-dark .taste-section {
+  background: #202b24;
+}
+
+.theme-dark .offhours-feature {
+  background: var(--cream);
+}
+
+.theme-dark .closing {
+  background: var(--cream);
+}
+
+.theme-dark .between {
+  background: #26392e;
+  color: #eef2e8;
+}
+
+.theme-dark .between-kicker {
+  color: #c2d5c3;
+}
+
+.theme-dark .between h2 em {
+  color: #c7dfc5;
+}
+
+.theme-dark .between-small {
+  border-color: #647b68;
+}
+
+.theme-dark .between-small p {
+  color: #d2e0d2;
+}
+
+.theme-dark .between-small a {
+  color: #f2f6ef;
+  border-color: #accbb0;
+}
+
+.theme-dark .offhours-photo::before {
+  background: #2a362e;
+}
+
+.theme-dark .page-image-break {
+  background: #27382d;
+}
+
+.theme-dark .case-poster {
+  background: #202b24;
+}
+
+/* Poster scans are intrinsically light. Show them on a neutral white mount so the
+      original posters and their color data are not inverted or tinted. */
+
+.theme-dark .case-poster .poster-frame {
+  background: #f4f2ea;
+  border: 1px solid #485849;
+}
+
+.theme-dark .case-next {
+  background: #2b4534;
+  color: #f1f6ec;
+}
+
+.theme-dark .case-next .micro {
+  color: #bdd5c0;
+}
+
+.theme-dark .diagram-sec {
+  background: #1e2c23;
+}
+
+.theme-dark .diagram-top .micro,
+.theme-dark .process-diagram .diagram-num {
+  color: #b3d2b6;
+}
+
+.theme-dark .process-diagram,
+.theme-dark .process-diagram li {
+  border-color: #516855;
+}
+
+.theme-dark .process-diagram li:not(:last-child)::after {
+  color: #b3d2b6;
+  background: #1e2c23;
+}
+
+.theme-dark .diagram-disclaimer {
+  color: #a8bfae;
+}
+
+.theme-dark .belief-quote {
+  border-color: #4e6351;
+}
+
+.theme-dark .opening-tabs button {
+  color: #d5e0d4;
+  border-color: #5b735f;
+  background: transparent;
+}
+
+.theme-dark .opening-tabs button:hover {
+  background: #2f4335;
+}
+
+.theme-dark .opening-tabs button[aria-pressed=true] {
+  background: #b4d0b9;
+  border-color: #b4d0b9;
+  color: #18261c;
+}
+
+.theme-dark .chess-board {
+  border-color: #25372a;
+  box-shadow: 0 0 0 1px #526d58;
+}
+
+.theme-dark .chess-square.light {
+  background: #aab9a5;
+}
+
+.theme-dark .chess-square.dark {
+  background: #587763;
+}
+
+.theme-dark .chess-square.white-piece {
+  color: #f9f7ef;
+  text-shadow: 0 1px 1px #183225b5;
+}
+
+.theme-dark .chess-square.black-piece {
+  color: #12251b;
+}
+
+.theme-dark .resume-tags span {
+  border-color: #526954;
+  color: #c5d5c6;
+}
+
+.theme-dark .resume-action {
+  color: #16251b;
+  background: #b6d2b9;
+  border-color: #b6d2b9;
+}
+
+.theme-dark .resume-action:hover,.theme-dark .resume-action:focus-visible {
+  color: #152219;
+  background: #d0e4d0;
+  border-color: #d0e4d0;
+}
+
+.theme-dark .site-footer {
+  background: #111b15;
+  color: #eef3e8;
+  border-color: #314237;
+}
+
+.theme-dark .footer-links a {
+  color: #c2d2c2;
+}
+
+.theme-dark .footer-links a:hover {
+  color: #f1f7ec;
+}
+
+.theme-dark .footer-links .micro,.theme-dark .footer-bottom,
+.theme-dark .footer-inner p {
+  color: #afc3b1;
+}
+
+.theme-dark .footer-bottom {
+  border-color: #3d5342;
+}
+
+/* A print résumé should stay white, irrespective of OS/theme. */
+
+@media print {
+  html.theme-dark {
+    color-scheme: light;
+  }
+  .theme-dark body {
+    background: #fff !important;
+    color: #151515 !important;
+  }
+  .theme-dark .resume-entry p,.theme-dark .resume-section h2,
+  .theme-dark .resume-entry .date,.theme-dark .resume-entry .institution,
+  .theme-dark .resume-tags span {
+    color: #222 !important;
+  }
+  .theme-dark .resume-section {
+    border-color: #ddd !important;
+  }
+  .footer-appearance {
+    display: none !important;
+  }
+}
+
+/* Source-authored editorial section washes use inline light colors: translate
+      those washes rather than leaving bright panels with unreadable pale text. */
+
+.theme-dark section[style*="background:#e9ece5"] {
+  background: #202b24 !important;
+}
+
+.theme-dark .taste-grid p[style*="color:#536355"] {
+  color: #c3cec3 !important;
+}
+
+.theme-dark .diagram-section {
+  background: #1e2c23;
+}
+
+.theme-dark .poster-frame {
+  background: #f4f2ea;
+  border: 1px solid #485849;
+  box-shadow: none;
+}
+
+/* Prevent overflow inherited from the earlier mobile timeline layout. */
+
+@media (max-width:660px) {
+  .timeline-row {
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width:370px) {
+  .contact-hero h1 {
+    font-size: clamp(51px,12vw,60px);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Editorial V3.3: forest-dark is the only screen palette. */
+@view-transition { navigation: auto; }
+:root { color-scheme: dark; }
+html { background: #151c18; }
+body { background: #151c18; }
+/* Keep a restrained editorial cadence across engines and serif fallbacks. */
+h1, h2 { letter-spacing: -0.032em; }
+.hero-title { letter-spacing: -0.032em; }
+.section-intro, .research-row h3, .case-hero h1, .closing h2 { letter-spacing: -0.03em; }
+.hero-summary, .hero-subtitle, .section-head p, .research-row p,
+.about-content p, .case-body p, .intro-desc, .notes-entry p,
+.contact-hero > p, .offhours-feature p, .offhours-opening p,
+.feature-essay .prose p, .work-list-row p, .resume-entry p {
+  font-size: max(15px, 1em);
+}
+.research-row p, .case-body p, .notes-entry p { line-height: 1.78; }
+/* Browser handles navigation state, history/scroll restoration, and full metadata. */
+@media (prefers-reduced-motion:reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #161a17 !important; }
+}

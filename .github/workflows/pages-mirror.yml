@@ -1,0 +1,50 @@
+name: Publish independent GitHub Pages mirror
+
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/pages-mirror.yml'
+      - 'scripts/build-github-pages-mirror.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages-mirror
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout independent mirror branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          persist-credentials: false
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture the latest public portfolio as static HTML and assets
+        run: node scripts/build-github-pages-mirror.mjs
+      - name: Prepare Pages
+        uses: actions/configure-pages@v5
+      - name: Upload independent backup
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish GitHub Pages mirror
+        id: publish
+        uses: actions/deploy-pages@v4

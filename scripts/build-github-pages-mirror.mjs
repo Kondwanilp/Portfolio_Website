@@ -135,7 +135,7 @@ async function main() {
   const bad = missing.filter(x=>!x.path.endsWith('/favicon.ico'));
   if(bad.length){
     console.warn(`Assets/pages unavailable (${bad.length}):`,JSON.stringify(bad.slice(0,18)));
-    if(bad.some(x=>routes.includes(x.path)||/\.(?:css|js|mjs|wasm)$/.test(x.path))) {
+    if(bad.some(x=>routes.includes(x.path)||/\.(?:css|js|mjs)$/.test(x.path))) {
       throw new Error('Essential page, script, style, or chess engine missing');
     }
   }

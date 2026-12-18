@@ -107,8 +107,7 @@ async function main() {
         bytes += data.length;
         if(bytes>65_000_000) throw new Error('Mirror exceeds 65 MB safety limit');
         const target = p.endsWith('/') ? p.slice(1)+'index.html' : p.slice(1);
-        if (!target) await writeFile('index.html',Buffer.from(rewritePaths(data.toString('utf8'),p)));
-        else if(textFile.test(p)) {
+        if (p.endsWith('/') || textFile.test(p)) {
           const raw = data.toString('utf8');
           discoverAssets(raw,p);
           await writeFile(target,Buffer.from(rewritePaths(raw,p)));

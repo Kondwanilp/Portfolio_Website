@@ -1,0 +1,14 @@
+Book-cover thumbnails from Open Library (edition artwork belongs to the respective rights holders):
+- The Lord of the Rings: https://openlibrary.org/isbn/9780544003415
+- Ender's Game: https://openlibrary.org/isbn/9780812550702
+- The Maze Runner: https://openlibrary.org/books/OL26879363M
+- Kongi's Harvest: https://openlibrary.org/books/OL14958133M
+- Mission to Kala: https://openlibrary.org/books/OL22900094M
+- The River Between: https://openlibrary.org/isbn/9780143107491
+
+Film-poster thumbnails (artwork belongs to the respective rights holders):
+- Interstellar: https://en.wikipedia.org/wiki/File:Interstellar_film_poster.jpg
+- Inglourious Basterds: https://www.themoviedb.org/movie/16869
+- V for Vendetta: https://en.wikipedia.org/wiki/File:Vforvendettamov.jpg
+- Shrek: https://www.themoviedb.org/movie/808
+- Black Panther: https://en.wikipedia.org/wiki/File:Black_Panther_(film)_poster.jpg

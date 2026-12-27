@@ -1,0 +1,9 @@
+Stockfish.js 19 Lite Single, from the prior portfolio release.
+Copyright notices are embedded in stockfish-19-lite-single.js.
+License: GPLv3, included in Stockfish-GPL-3.0.txt.
+Browser port and build sources: https://github.com/nmrugg/stockfish.js/tree/v19.0.0
+Upstream Stockfish: https://github.com/official-stockfish/Stockfish
+chess.js 1.4.0: https://github.com/jhlywa/chess.js/tree/v1.4.0 (BSD-2-Clause; included).
+Chess pieces: Cburnett set by Colin M.L. Burnett, via Lichess.
+Source: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+License: GPL-2.0-or-later, included in pieces/COPYING.txt.

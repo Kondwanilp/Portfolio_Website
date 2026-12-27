@@ -13,7 +13,7 @@ for (const p of pages) {
  assert.equal((html.match(/data-type=""/g)||[]).length,expectedType,title+': typing should be hero-only');
  for(const im of html.matchAll(/<img\b[^>]*>/g)) {
   assert.match(im[0],/width="\d+"/,'img needs width'); assert.match(im[0],/height="\d+"/,'img needs height');
-  assert.match(im[0],/srcset="/,'img needs responsive variants');
+  if (!/src="[^"]+\.svg"/.test(im[0])) assert.match(im[0],/srcset="/,'img needs responsive variants');
  }
 }
 const js=fs.readFileSync(path.join(root,'assets/script.js'),'utf8');

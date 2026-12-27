@@ -204,46 +204,41 @@
     activeTypeCleanup = () => { observers.forEach(o => o.disconnect()); frames.forEach(cancelAnimationFrame); };
   }
 
-  function mountChess() {
-    const board = document.querySelector('[data-chessboard]');
-    if (!board) return;
-    const tabs = [...document.querySelectorAll('[data-opening]')];
-    const title = document.querySelector('[data-opening-title]');
-    const story = document.querySelector('[data-opening-story]');
-    const moves = document.querySelector('[data-opening-moves]');
-    const openings = {
-      nimzo: { title: 'A little room to decide.', moves: '1. b3 · The Nimzo–Larsen Attack', description: 'With 1.b3, I can develop my bishop and see what shape the position takes before committing my central pawns. It suits the way I like to think: observe first, then decide.', fen: 'rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq - 0 1' },
-      caro: { title: 'A structure worth trusting.', moves: '1. e4 c6 2. d4 d5 · The Caro–Kann Defense', description: 'My answer with Black is the Caro–Kann. It gives me a dependable structure without closing the door on interesting, complicated middlegames.', fen: 'rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq d6 0 3' }
-    };
-    const names = {'K':'White king','Q':'White queen','R':'White rook','B':'White bishop','N':'White knight','P':'White pawn','k':'Black king','q':'Black queen','r':'Black rook','b':'Black bishop','n':'Black knight','p':'Black pawn'};
-    const glyphs = {'K':'♔','Q':'♕','R':'♖','B':'♗','N':'♘','P':'♙','k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'};
-    const show = key => {
-      const opening = openings[key]; if (!opening) return;
-      const squares = [];
-      opening.fen.split(' ')[0].split('/').forEach((rank,r) => {
-        let file = 0;
-        [...rank].forEach(c => {
-          if (/^[1-8]$/.test(c)) { for (let n=0; n < Number(c); n++) squares.push({name:'Empty',piece:'',r,file:file++}); }
-          else squares.push({name:names[c],piece:glyphs[c],r,file:file++,isWhite:c.toUpperCase()===c});
-        });
-      });
-      board.replaceChildren(...squares.map(({name,piece,r,file,isWhite}) => {
-        const el=document.createElement('div');
-        el.className=`chess-square ${(r+file)%2?'dark':'light'} ${piece?(isWhite?'white-piece':'black-piece'):''}`;
-        el.textContent=piece;
-        el.setAttribute('aria-label',`${String.fromCharCode(97+file)}${8-r}: ${name}`);
-        return el;
-      }));
-      title.textContent=opening.title; story.textContent=opening.description; moves.textContent=opening.moves;
-      tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.opening===key)));
-    };
-    tabs.forEach(tab => tab.addEventListener('click', () => show(tab.dataset.opening)));
-    show('nimzo');
+  // Keep the original PDF as the link fallback when the dialog isn't available.
+  let resumeDialog;
+  let resumeRestore;
+  for (const trigger of document.querySelectorAll('[data-preview-resume]')) {
+    trigger.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+      event.preventDefault();
+      resumeRestore = resumePopover?.contains(trigger) ? resumeTrigger : trigger;
+      setResumeOpen(false);
+      if (!resumeDialog) {
+        resumeDialog = document.createElement('dialog');
+        resumeDialog.className = 'resume-window';
+        resumeDialog.setAttribute('aria-labelledby','resume-window-title');
+        resumeDialog.innerHTML = `<div class="resume-window-bar">
+          <h2 id="resume-window-title">Kondwani Levy Phiri · Résumé</h2>
+          <div class="resume-window-actions">
+          <a href="/assets/Kondwani-Levy-Phiri-Resume.pdf" download="Kondwani-Levy-Phiri-Resume.pdf">Download PDF</a>
+          <a href="/assets/Kondwani-Levy-Phiri-Resume.pdf" target="_blank" rel="noopener noreferrer">Open original</a>
+          <form method="dialog"><button type="submit" autofocus aria-label="Close résumé preview">Close</button></form>
+          </div></div>
+          <div class="resume-window-sheet" tabindex="0" role="region" aria-label="Résumé preview. Open the original for selectable text.">
+            <img alt="Visual preview of Kondwani Levy Phiri’s one-page résumé." src="/assets/resume-preview.webp" width="1160" height="1500" decoding="async">
+          </div>`;
+        document.body.append(resumeDialog);
+        resumeDialog.addEventListener('close', () => resumeRestore?.focus());
+        resumeDialog.addEventListener('click', e => { if(e.target===resumeDialog) resumeDialog.close(); });
+      }
+      if (!resumeDialog.open) resumeDialog.showModal();
+    });
   }
 
   // Native document navigation preserves browser history, focus, cache and metadata.
   const first = () => {
-    mountChess(); mountTyping();
+    mountTyping();
     if (location.pathname === '/resume/' && new URLSearchParams(location.search).has('print')) {
       setTimeout(() => window.print(), 250);
     }

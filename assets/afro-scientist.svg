@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">The Afro-Scientist</title>
+  <desc>An oat-beige Afro and oversized glasses with transparent face and lens cutouts.</desc>
+  <defs>
+    <path id="face-shape" d="M9 18.9c0-2.51 1.76-4.73 4.19-4.73 1.12 0 2.02.33 2.81.91.79-.58 1.69-.91 2.81-.91 2.43 0 4.19 2.22 4.19 4.73v3.23a7 7 0 0 1-14 0z"/>
+    <path id="lens-shapes" d="M7.1 17.8H14a.92.92 0 0 1 .9.98l-.18 1.94a2.75 2.75 0 0 1-2.74 2.5H10.1a2.75 2.75 0 0 1-2.73-2.43Zm17.8 0H18a.92.92 0 0 0-.9.98l.18 1.94a2.75 2.75 0 0 0 2.74 2.5h1.88a2.75 2.75 0 0 0 2.73-2.43Z"/>
+    <mask id="hair-cutouts" x="0" y="0" width="32" height="32" maskUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="white"/>
+      <use xlink:href="#face-shape" fill="black"/>
+      <use xlink:href="#lens-shapes" fill="black"/>
+    </mask>
+    <mask id="face-cutouts" x="0" y="0" width="32" height="32" maskUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="white"/>
+      <use xlink:href="#lens-shapes" fill="black" stroke="black" stroke-width=".3"/>
+    </mask>
+  </defs>
+  <path fill="#e1d5bf" mask="url(#hair-cutouts)" d="M8.2 21.5c-2.35.1-4.45-1.55-4.53-3.67-1.69-1.37-1.87-3.8-.46-5.36-.49-2.13.89-4.15 3.04-4.55.48-2.17 2.59-3.5 4.7-2.9 1.1-1.97 3.59-2.62 5.05-1.19 1.46-1.43 3.95-.78 5.05 1.19 2.11-.6 4.22.73 4.7 2.9 2.15.4 3.53 2.42 3.04 4.55 1.41 1.56 1.23 3.99-.46 5.36-.08 2.12-2.18 3.77-4.53 3.67z"/>
+  <g stroke="#e1d5bf" fill="none">
+    <use xlink:href="#face-shape" stroke-width="1.3" mask="url(#face-cutouts)"/>
+    <use xlink:href="#lens-shapes" stroke-width="1.55" stroke-linejoin="round"/>
+    <path stroke-width="1.4" stroke-linecap="round" d="M14.9 19.35q1.1-.8 2.2 0m-2.3 6.08q1.2.72 2.4 0"/>
+  </g>
+  <g fill="#e1d5bf"><circle cx="11.3" cy="20.5" r=".75"/><circle cx="20.7" cy="20.5" r=".75"/></g>
+</svg>

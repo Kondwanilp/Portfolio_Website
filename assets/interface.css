@@ -987,3 +987,195 @@ h1, h2 { letter-spacing: -0.032em; }
   :root { color-scheme: light; }
   body { background: #fff !important; color: #161a17 !important; }
 }
+
+/* Off Hours: playable chess, the rotating shelf, and the listening room. */
+.play-chess {
+  display:grid; grid-template-columns:minmax(240px,.82fr) minmax(0,1fr);
+  align-items:start; gap:clamp(24px,6vw,76px); margin-top:clamp(34px,7vw,85px);
+  padding-block:clamp(22px,4vw,50px); border-block:1px solid var(--line);
+}
+.play-copy h3,.collection-intro h2,.listening-layout h2 {
+  margin:.4em 0 .24em; font-size:clamp(2.15rem,4.8vw,4.25rem);
+}
+.play-copy p,.collection-intro>p,.listening-layout>div>p {
+  color:#bfcdc2; line-height:1.7; max-width:42ch;
+}
+.play-options,.play-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.play-options label {display:grid;gap:4px;font-size:.86rem;color:#c0d0c3;}
+.play-options select,.play-actions button,.shelf-controls button,.play-promotion button {
+  appearance:none;min-height:42px;font:inherit;font-size:.87rem;background:#243429;color:#eef3e9;
+  border:1px solid #597663;border-radius:6px;padding:7px 12px;
+}
+.play-options select {appearance:auto;}
+.play-actions button:disabled {opacity:.48;cursor:default;}
+.play-history {margin-top:19px;color:#c0d0c3;}
+.play-history ol {display:flex;flex-wrap:wrap;gap:8px 12px;max-height:9rem;overflow:auto;list-style:none;padding:8px 0;margin:0;font: .83rem/1.5 monospace;}
+.play-table {width:100%;max-width:470px;min-width:0;justify-self:end;}
+.play-opponent {margin:0 0 9px;color:#c5d7c7;}
+.play-board {
+  display:grid;width:100%;aspect-ratio:1;grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(8,minmax(0,1fr));border:1px solid #55745b;
+  background:#223129;border-radius:4px;overflow:hidden;
+}
+.play-square {position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:0;padding:0;border-radius:0;background:none;touch-action:manipulation;}
+.play-light {background:#d5decd;color:#314c3d;}
+.play-dark {background:#56735f;color:#f4f8ee;}
+.play-square img {display:block;max-width:86%;width:auto;height:86%;max-height:100%;aspect-ratio:1;object-fit:contain;z-index:1;pointer-events:none;}
+.play-square img[hidden] {display:none;}
+.play-square.play-last {box-shadow:inset 0 0 0 100px #d4e78155;}
+.play-square[aria-pressed=true] {box-shadow:inset 0 0 0 3px #e4b555;}
+.play-square:focus-visible {outline:3px solid #ffca79;outline-offset:-3px;z-index:2;}
+.play-square.play-legal:after {content:"";position:absolute;width:25%;aspect-ratio:1;background:#1c432d85;border-radius:50%;}
+.play-square.play-legal.play-capture:after {width:90%;background:none;border:3px solid #ffca79;z-index:2;}
+.play-coordinate {position:absolute;bottom:0;left:2px;font:600 clamp(7px,1.5vw,11px)/1.1 monospace;pointer-events:none;z-index:2;}
+.play-status {min-height:1.6em;margin:.75em 0 0;color:#d6e4d4;font-size:.96rem;}
+.play-promotion {max-width:calc(100% - 28px);padding:18px;background:#223228;color:#f7f7e9;border:1px solid #72917b;border-radius:8px;}
+.play-promotion form {display:flex;flex-wrap:wrap;gap:8px;}
+.play-promotion p {width:100%;}
+.play-promotion::backdrop,.resume-window::backdrop {background:#090f0ddd;}
+.collection-shell {display:grid;grid-template-columns:minmax(190px,.66fr) minmax(0,1.65fr);gap:clamp(20px,5vw,68px);}
+.collection-intro h2 {margin-bottom:.4em;}
+.shelf {min-width:0;}
+.shelf-tabs {position:relative;display:flex;flex-wrap:wrap;gap:3px;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:14px;isolation:isolate;}
+.shelf-tabs button {z-index:1;position:relative;border:0;border-radius:5px;background:none;color:#cbd9cd;font:inherit;font-size:.82rem;min-height:38px;padding:4px 10px;}
+.shelf-tabs button[aria-pressed=true] {color:#edf7e8;}
+.shelf-indicator {position:absolute;left:0;top:0;width:var(--shelf-w);height:var(--shelf-h);transform:translate(var(--shelf-x),var(--shelf-y));border-radius:5px;background:#3d5845;transition:transform .23s ease,width .23s ease,height .23s ease;}
+.shelf-no-motion .shelf-indicator {transition:none;}
+.shelf-stage {touch-action:pan-y;position:relative;min-width:0;outline-offset:3px;}
+.shelf-card {
+  position:relative;display:grid;align-content:center;min-height:300px;gap:clamp(12px,3vw,28px);
+  padding:clamp(18px,4vw,46px);overflow:hidden;border:1px solid #6f7e6377;border-radius:7px;
+  background:radial-gradient(ellipse at 110% 0,#42513c,transparent 60%),#263429;
+}
+.shelf-card:after {content:"";position:absolute;inset:6px;border:1px solid #e0efd222;border-radius:4px;pointer-events:none;}
+.shelf-with-cover {grid-template-columns:minmax(82px,.66fr) minmax(0,1fr);align-items:center;}
+.shelf-comics {background:radial-gradient(ellipse at 10% 0,#5f4a2e,transparent 64%),#2d3128;}
+.shelf-anime {background:radial-gradient(ellipse at 10% 100%,#344c56,transparent 70%),#242f30;}
+.shelf-copy {z-index:1;min-width:0;}
+.shelf-copy h3 {font-size:clamp(1.65rem,4.8vw,3.1rem);margin:.22em 0;line-height:1.05;overflow-wrap:anywhere;}
+.shelf-copy p:not(.micro) {font-size:.93rem;line-height:1.65;color:#d7e2d6;margin:.65em 0;}
+.shelf-copy .shelf-meta,.shelf-label {color:#d5e7c3;}
+.shelf-copy .text-link {margin-top:9px;}
+.shelf-cover-stack {position:relative;display:grid;padding:5px;align-items:center;justify-items:center;min-width:0;}
+.shelf-cover-stack img {grid-area:1/1;max-width:100%;width:min(100%,210px);height:auto;max-height:270px;object-fit:contain;border-radius:3px;box-shadow:0 8px 18px #111a;}
+.shelf-cover-stack img:first-child:not(:last-child) {transform:rotate(-8deg) translateX(-6%);}
+.shelf-cover-stack img:last-child:not(:first-child) {transform:rotate(4deg) translateX(6%);}
+.shelf-controls {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;}
+.shelf-controls [data-shelf-count] {font:.85rem monospace;color:#c3dcc5;}
+.listening-layout {display:grid;grid-template-columns:minmax(170px,.7fr) minmax(0,1.3fr);gap:clamp(20px,5vw,65px);}
+.listening-tracks {border-block:1px solid var(--line);padding-block:16px;}
+.listening-tracks ol {display:grid;gap:0;padding:0;margin:6px 0 0;list-style:none;}
+.listening-tracks li+li {border-top:1px solid var(--line);}
+.listening-tracks li a {display:grid;gap:3px;padding:11px 6px;border-radius:4px;}
+.listening-tracks li a:hover {background:#2e4034;}
+.listening-tracks li span {color:#b8cbbd;font-size:.86rem;}
+.listening-tracks iframe {display:block;width:100%;height:152px;border:0;border-radius:8px;margin-top:10px;}
+.listening-tracks iframe[hidden] {display:none;}
+.spotify-preview {border:1px solid #597663;border-radius:6px;padding:6px 9px;min-height:36px;color:#d9eadc;background:#23382c;font:inherit;font-size:.78rem;}
+.listening-tracks li {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.resume-actions {display:flex;flex-wrap:wrap;gap:7px;}
+.resume-window {width:min(1040px,calc(100% - 30px));max-height:90dvh;padding:0;background:#17251c;border:1px solid #73927a;border-radius:9px;color:#eff8ef;}
+.resume-window[open] {display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;}
+.resume-window-bar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#22352a;border-bottom:1px solid #597663;}
+.resume-window-bar h2 {font:600 .96rem/1.25 system-ui;letter-spacing:0;margin:0;}
+.resume-window-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.resume-window-actions a,.resume-window-actions button {display:inline-flex;align-items:center;min-height:38px;padding:4px 9px;border:1px solid #73927a;border-radius:5px;color:#f2f8ee;background:#283d30;font:500 .81rem system-ui;}
+.resume-window-sheet {padding:clamp(6px,2.5vw,24px);overflow:auto;min-height:0;max-height:76dvh;}
+.resume-window-sheet img {width:100%;height:auto;max-width:780px;margin-inline:auto;display:block;background:#fff;}
+@media(max-width:700px) {
+  .play-chess,.collection-shell,.listening-layout {grid-template-columns:minmax(0,1fr);gap:21px;}
+  .play-table {justify-self:start;}
+  .shelf-card {min-height:255px;}
+  .shelf-with-cover {grid-template-columns:minmax(75px,.65fr) minmax(0,1fr);}
+}
+@media(prefers-reduced-motion:reduce) {.shelf-indicator {transition:none;}}
+@media print {.resume-window[open] {display:none;}}
+
+/* Off Hours: compact history inside On repeat and a photo-led hoops feature. */
+.shelf-listening {margin-top:22px;}
+.shelf-listening[hidden],.shelf-listening [hidden] {display:none;}
+.shelf-listening h3 {font-size:1.65rem;margin:0 0 8px;}
+.shelf-listening [data-spotify-retry] {margin-top:8px;}
+.shelf-scene {margin-top:1rem;padding-top:.9rem;border-top:1px solid #aebdaf55;}
+.shelf-scene h4 {font-size:1rem;color:#e7f0df;margin:0;}
+.hoops-feature {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr);align-items:center;gap:clamp(24px,7vw,94px);}
+.hoops-story h2 {max-width:15ch;font-size:clamp(2.1rem,4.9vw,4.45rem);margin:.32em 0 .5em;}
+.hoops-label {color:#e4c36b;}
+.hoops-photo {max-width:390px;justify-self:end;margin:0;padding:8px;background:#212b25;border:1px solid #8e7949;box-shadow:7px 7px 0 #a8833f44;}
+.hoops-photo img {display:block;width:100%;height:auto;}
+.hoops-photo figcaption {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:10px 2px 4px;color:#e3d7ad;font: .74rem/1.4 system-ui;}
+.instagram-profile {margin-top:.85rem;font-size:.9rem;}
+.instagram-profile a {color:#c3d8c9;text-decoration:underline;text-underline-offset:3px;}
+@media(max-width:700px) {.hoops-feature {grid-template-columns:minmax(0,1fr);}.hoops-photo {justify-self:start;width:min(100%,390px);}.hoops-story h2 {max-width:none;}}
+
+/* Only this compact player occupies the shelf when On repeat is selected. */
+.shelf-stage[hidden], .shelf-controls[hidden] {display:none;}
+.shelf-listening {
+  width:min(100%,565px);margin:0;padding:12px 13px;
+  border:1px solid #547460;border-radius:10px;background:#202d25;
+}
+.compact-spotify-heading {display:flex;gap:10px;align-items:center;padding:5px 3px 10px;}
+.shelf-listening .compact-spotify-heading h3 {font:650 1.02rem/1.2 system-ui;margin:0 0 4px;letter-spacing:0;}
+.compact-spotify-heading .micro {letter-spacing:.06em;line-height:1.35;}
+.compact-spotify-icon {color:#89dba5;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#2b4033;}
+.shelf-listening ol {margin:0;}
+.shelf-listening li+li {border-color:#59746366;}
+.shelf-listening li a {display:flex;align-items:center;gap:9px;min-width:0;flex:1;padding:6px;}
+.spotify-art {display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:5px;background:#344c3e;overflow:hidden;}
+.spotify-art:empty::before {content:"♪";color:#bcddc3;font-size:1.05rem;}
+.spotify-art img {display:block;width:100%;height:100%;object-fit:cover;}
+.spotify-track-copy {display:grid;gap:2px;min-width:0;}
+.spotify-track-copy strong {color:#ebf4ec;overflow-wrap:anywhere;line-height:1.2;font-size:.9rem;}
+.shelf-listening .spotify-track-copy span {font-size:.76rem;}
+.shelf-listening .spotify-preview {font-size:.75rem;}
+
+/* The wordmark is one Home link, with a small visual cue on every page. */
+.wordmark:has(.wordmark-home-icon) {
+  gap: 8px;
+}
+
+.wordmark-home-icon {
+  display: block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+/* The Afro-Scientist: an editorial wordmark and a molecular silhouette. */
+.wordmark:has(.wordmark-brand) {
+  gap: 10px;
+  font-size: clamp(16px, 1.65vw, 22px);
+}
+
+.wordmark-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 10px;
+  white-space: nowrap;
+}
+
+.wordmark-brand img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+@media (max-width: 660px) {
+  .wordmark:has(.wordmark-brand) { gap: 7px; }
+  .wordmark-brand { gap: 5px; padding-inline-start: 7px; }
+  .wordmark-brand img { width: 22px; height: 22px; }
+}
+
+@media (max-width: 380px) {
+  .wordmark:has(.wordmark-brand) { gap: 5px; font-size: 14px; }
+  .wordmark-home-icon { width: 12px; height: 12px; flex-basis: 12px; }
+  .wordmark-brand { gap: 4px; padding-inline-start: 5px; }
+  .wordmark-brand img { width: 20px; height: 20px; }
+}
+
+/* Keep anime artwork and reviews aligned at the top, even for longer reviews. */
+.shelf-anime.shelf-with-cover {align-items:start;}
+.shelf-anime .shelf-cover-stack {align-self:start;align-items:start;}
